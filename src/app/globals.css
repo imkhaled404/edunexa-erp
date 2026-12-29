@@ -1,26 +1,186 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --brand-primary: #0b6e4f;
+  --brand-primary-hover: #085a40;
+  --brand-primary-soft: #e6f4ef;
+  --brand-sidebar: #064230;
+  --brand-sidebar-hover: #0a5841;
+  --brand-accent: #f59e0b;
+  --brand-accent-soft: #fef3c7;
+  --brand-danger: #dc2626;
+  --brand-info: #0284c7;
+  --surface-canvas: #f3f6f4;
+  --surface-card: #ffffff;
+  --surface-muted: #f8faf9;
+  --border-subtle: #e2e9e5;
+  --border-strong: #c9d6cf;
+  --text-primary: #10201a;
+  --text-secondary: #4a5e56;
+  --text-muted: #70857c;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--surface-canvas);
+  --color-foreground: var(--text-primary);
+  --color-brand: var(--brand-primary);
+  --color-brand-dark: var(--brand-sidebar);
+  --color-brand-soft: var(--brand-primary-soft);
+  --color-accent: var(--brand-accent);
+  --font-sans: var(--font-hind), var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-hind), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html,
+body {
+  background-color: var(--surface-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-hind), var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Crisp custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #c1cfc8;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #98b0a5;
+}
+
+/* Reusable EduNexa UI primitives */
+.edu-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(6, 66, 48, 0.04), 0 4px 12px rgba(6, 66, 48, 0.025);
+  transition: box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.edu-card-hover:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 4px 14px rgba(6, 66, 48, 0.07);
+}
+
+.edu-btn-primary {
+  background: var(--brand-primary);
+  color: #ffffff;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+  box-shadow: 0 1px 2px rgba(11, 110, 79, 0.25);
+}
+.edu-btn-primary:hover {
+  background: var(--brand-primary-hover);
+}
+.edu-btn-primary:active {
+  transform: translateY(0.5px);
+}
+.edu-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.edu-btn-accent {
+  background: var(--brand-accent);
+  color: #1c1917;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+.edu-btn-accent:hover {
+  background: #d97706;
+  color: #ffffff;
+}
+
+.edu-btn-ghost {
+  background: #ffffff;
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  font-weight: 500;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.edu-btn-ghost:hover {
+  background: var(--surface-muted);
+  border-color: var(--border-strong);
+}
+
+.edu-input {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.edu-input:focus {
+  outline: none;
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px rgba(11, 110, 79, 0.12);
+}
+
+.edu-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 0.3rem;
+}
+
+.edu-table th {
+  text-align: left;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  background: #f6f9f7;
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0.7rem 0.9rem;
+  white-space: nowrap;
+}
+.edu-table td {
+  padding: 0.72rem 0.9rem;
+  border-bottom: 1px solid #edf2ef;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+.edu-table tr:last-child td {
+  border-bottom: none;
+}
+.edu-table tbody tr:hover {
+  background: #f9fcfa;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-card {
+    box-shadow: none !important;
+    border: 1px solid #333 !important;
+    break-inside: avoid;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.print-only {
+  display: none;
 }

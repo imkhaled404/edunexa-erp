@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EduNexa — Complete Education ERP
 
-## Getting Started
+**Tagline:** Manage Education. Simplify Everything.
 
-First, run the development server:
+A multi-tenant, cloud-hosted, bilingual (Bangla + English) Education ERP & SaaS platform for **Schools, Colleges, Madrasas, Kindergartens & Coaching Centres** in Bangladesh — built with **Next.js App Router + TypeScript**, **Tailwind CSS**, **Prisma ORM**, and **PostgreSQL (Neon) with Row-Level Security (RLS)**.
 
+## Architecture Decisions
+1. **Database:** PostgreSQL 17 (Neon — `aws-ap-southeast-1`)
+2. **Backend:** Next.js Route Handlers (`/api/v1/*`) + Zod v4 validation + standardized envelopes
+3. **Multi-Tenant Isolation:** Shared database with `tenant_id` on all tenant-owned tables, transaction-local `set_config('app.current_tenant_id', ...)` helper ([`withTenant`](src/lib/db.ts)), and PostgreSQL RLS policies ([`prisma/rls.sql`](prisma/rls.sql))
+4. **Deployment:** Central Cloud SaaS (Vercel + Neon PostgreSQL)
+5. **Application Platform:** Responsive Web ERP + Installable PWA
+
+## Included Core Modules (Phases 1–6)
+- **SaaS Multi-Tenant Core (`/saas`, `/login`)**: Tenant onboarding with 14-day trial, Starter (৳300/mo) / Standard / Professional / Madrasa / Enterprise plans, MRR/ARR analytics, Activate/Suspend controls
+- **Institution, RBAC & Audit (`/settings`)**: School/College/Madrasa profile (EIIN, MPO), campuses, 19-role RBAC matrix, immutable security audit log
+- **Admissions & Public Portal (`/admissions`, `/apply`)**: Public online admission form, verification, merit list, one-click enroll into SIS, and public QR certificate verification
+- **Student Information System (`/students`)**: Search, class filters, CSV export, printable Digital QR ID Cards
+- **Dynamic Academic & Madrasa Structure (`/academics`)**: Non-hardcoded Classes, Sections, Subjects + **Madrasa Hifz/Nazera Para/Surah/Tajweed tracker**
+- **Class Routine (`/routine`)**: Weekly schedule builder with live Teacher & Room conflict detection
+- **Attendance (`/attendance`)**: Daily student & staff bulk attendance, QR quick check-in, low attendance alert, absent guardian SMS queue
+- **Examination & Results (`/exams`)**: Written/MCQ/Practical marks entry, **Bangladesh GPA 5.0 + 4th optional subject bonus**, merit list, publish toggle, printable bilingual marksheet
+- **Fees & Billing (`/fees`)**: Bulk invoice generation, Cash/bKash/Nagad/Rocket/Bank payments, auto double-entry journal posting, printable bilingual money receipts
+- **Accounting & Finance (`/accounting`)**: Chart of Accounts, General Ledger, balanced Receipt/Payment/Journal/Contra vouchers
+- **HR & Payroll (`/hr`)**: Employee/teacher directory, leave approval workflow, payroll generation with festival bonus, printable payslips
+- **Portals (`/portal/parent`, `/portal/student`, `/portal/teacher`)**: Scoped views for multi-child Guardians, Students, and Teachers
+- **Homework, Notices & SMS (`/homework`, `/communications`)**: Assignments, notice board, Bangla SMS notification queue
+- **32-Module Hub (`/modules`)**: Full 32-module roadmap explorer, live **Library** (catalog, issue/return w/ late fine), and printable **QR Certificates**
+- **AI Education Assistant (`/ai-assistant`)**: Human-in-the-loop live DB query chat, **At-Risk Student Detection**, MCQ/CQ Question Paper draft, Lesson Plan generator, and Bangla Notice drafter
+
+## Demo Accounts (Password: `EduNexa@2026`)
+| Role | Email | Institution |
+|---|---|---|
+| Institution Owner | `admin@adarsha.edunexa.bd` | আদর্শ উচ্চ বিদ্যালয় ও কলেজ |
+| Teacher | `teacher@adarsha.edunexa.bd` | আদর্শ উচ্চ বিদ্যালয় ও কলেজ |
+| Accountant | `accountant@adarsha.edunexa.bd` | আদর্শ উচ্চ বিদ্যালয় ও কলেজ |
+| Parent / Guardian | `parent@adarsha.edunexa.bd` | আদর্শ উচ্চ বিদ্যালয় ও কলেজ |
+| Student | `student@adarsha.edunexa.bd` | আদর্শ উচ্চ বিদ্যালয় ও কলেজ |
+| Madrasa Tenant Owner | `principal@noormadrasa.edunexa.bd` | দারুল উলুম নূরানী ও দাখিল মাদ্রাসা |
+| SaaS Super Admin | `superadmin@edunexa.com` | Platform Admin Console |
+
+## Local Setup
 ```bash
+npm install
+# Configure DATABASE_URL, DIRECT_URL, AUTH_SECRET in .env
+npx prisma generate
+npx prisma db push
+npx prisma db execute --file prisma/rls.sql --schema prisma/schema.prisma
+npx tsx prisma/seed.ts
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Production Notes
+- Set a strong unique `AUTH_SECRET` environment variable on Vercel.
+- For strict RLS enforcement at runtime, connect using a non-owner PostgreSQL application role (table owners bypass RLS unless `FORCE ROW LEVEL SECURITY` is enabled).
+- External SMS, bKash/Nagad/Rocket merchant APIs, and biometric devices are integration-ready via clean service boundaries.
